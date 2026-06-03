@@ -1,17 +1,21 @@
 package com.group3.model;
 
 import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 
 public class WorkoutLog {
+	private final int userID;
 	private final int logID;
 	private final LocalDateTime date;
 	private final Exercise exercise;
-	private final double weight;
-	private final int reps;
-	private final double distance;
-	private final double time;
-	
+	// Wrapper fields
+	private final Double weight;
+	private final Integer reps;
+	private final Double distance;
+	private final Double time;
+
 	private WorkoutLog(WorkoutLogBuilder builder) {
+		this.userID = builder.userID;
 		this.logID = builder.logID;
 		this.date = builder.date;
 		this.exercise = builder.exercise;
@@ -20,7 +24,11 @@ public class WorkoutLog {
 		this.distance = builder.distance;
 		this.time = builder.time;
 	}
-	
+
+	public int getUserID() {
+		return userID;
+	}
+
 	public int getLogID() {
 		return logID;
 	}
@@ -33,26 +41,37 @@ public class WorkoutLog {
 		return exercise;
 	}
 
-	public double getWeight() {
+	public Double getWeight() {
 		return weight;
 	}
-	public int getReps() {
+
+	public Integer getReps() {
 		return reps;
 	}
-	public double getDistance() {
+
+	public Double getDistance() {
 		return distance;
 	}
-	public double getTime() {
+
+	public Double getTime() {
 		return time;
 	}
+
 	public static class WorkoutLogBuilder {
+		private int userID;
 		private int logID = -1;
 		private LocalDateTime date;
 		private Exercise exercise;
-		private double weight;
-		private int reps;
-		private double distance;
-		private double time;
+		// Default assignment operator
+		private Double weight = null;
+		private Integer reps = null;
+		private Double distance = null;
+		private Double time = null;
+
+		public WorkoutLogBuilder setUserID(int userID) {
+			this.userID = userID;
+			return this;
+		}
 
 		public WorkoutLogBuilder setLogID(int logID) {
 			this.logID = logID;
@@ -69,34 +88,58 @@ public class WorkoutLog {
 			return this;
 		}
 
-		public WorkoutLogBuilder setWeight(double weight) {
+		public WorkoutLogBuilder setWeight(Double weight) {
 			this.weight = weight;
 			return this;
 		}
 
-		public WorkoutLogBuilder setReps(int reps) {
+		public WorkoutLogBuilder setReps(Integer reps) {
 			this.reps = reps;
 			return this;
 		}
 
-		public WorkoutLogBuilder setDistance(double distance) {
+		public WorkoutLogBuilder setDistance(Double distance) {
 			this.distance = distance;
 			return this;
 		}
 
-		public WorkoutLogBuilder setTime(double time) {
+		public WorkoutLogBuilder setTime(Double time) {
 			this.time = time;
 			return this;
 		}
 
 		public WorkoutLog build() {
 			if (this.logID == -1)
-				throw new IllegalStateException("Cannot create log: log id required!");
+				throw new IllegalStateException("Cần có ID để lưu log!");
 			if (this.date == null)
-				throw new IllegalStateException("Cannot create log: date required!");
+				throw new IllegalStateException("Cần có ngày tháng để lưu log!");
 			if (this.exercise == null)
-				throw new IllegalStateException("Cannot create log: date required!");
+				throw new IllegalStateException("Cần có bài tập để lưu log!");
 			return new WorkoutLog(this);
 		}
+	}
+
+	@Override
+	public String toString() {
+		StringBuilder sb = new StringBuilder();
+
+		DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
+
+		sb.append("Bài tập: ").append(exercise.getExerciseName()).append(" [").append(date.format(formatter))
+				.append("]\n");
+
+		if (weight != null)
+			sb.append("Mức tạ: ").append(weight).append(" kg\n");
+		if (reps != null)
+			sb.append("Số hiệp: ").append(reps).append("\n");
+		if (distance != null)
+			sb.append("Quãng đường: ").append(distance).append(" km\n");
+		if (time != null)
+			sb.append("Thời gian: ").append(time).append(" phút\n");
+		return sb.toString();
+	}
+
+	public double paceCal() {
+		return this.time / this.distance;
 	}
 }
